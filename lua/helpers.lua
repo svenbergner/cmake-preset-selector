@@ -201,7 +201,6 @@ end
 
 function M.format_time(duration)
   local total_seconds = vim.fn.reltimefloat(duration)
-  total_seconds = total_seconds % 3600
   local minutes = math.floor(total_seconds / 60)
   local seconds = total_seconds % 60
   local milliseconds = (seconds - math.floor(seconds)) * 1000

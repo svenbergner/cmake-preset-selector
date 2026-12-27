@@ -16,6 +16,7 @@ local PICKER_INDEX_OFFSET = require('helpers').PICKER_INDEX_OFFSET
 local set_last_build_messages = require('helpers').set_last_build_messages
 local set_configure_preset = require('helpers').set_configure_preset
 local set_last_build_state = require('helpers').set_last_build_state
+local format_time = require('helpers').format_time
 
 local log = require('plenary.log'):new()
 -- log.level = 'debug'
@@ -81,6 +82,7 @@ function M.show_cmake_configure_presets()
 
                -- update_notification("CMake configure started for preset: " .. selectedPreset, "CMake Configure Progress")
                local cmd = 'cmake --preset=' .. selectedPreset
+               local starttime = vim.fn.reltime()
                vim.fn.jobstart(cmd, {
                   stdout_buffered = false,
                   stderr_buffered = true,
@@ -107,6 +109,7 @@ function M.show_cmake_configure_presets()
                      end
                   end,
                   on_exit = function(_, code)
+                     local duration = vim.fn.reltime(starttime)
                      if code == 0 then
                         set_last_build_state('successful')
                         local success_messages = 'CMake configure successfully completed: ' .. selectedPreset
@@ -122,6 +125,10 @@ function M.show_cmake_configure_presets()
                         vim.cmd('cnext')
                         vim.cmd('wincmd p')
                      end
+                     table.insert(
+                        messages,
+                        'Configure finished in ' .. format_time(duration) .. ' with return code ' .. code
+                     )
                      set_last_build_messages(selectedPreset, messages)
                   end,
                })

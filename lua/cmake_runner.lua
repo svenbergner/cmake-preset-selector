@@ -136,6 +136,7 @@ function M.run_cmake_build(opts)
           .. code
         handle.message = duration_message
         vim.fn.setqflist({}, 'a', { lines = { duration_message } })
+        table.insert(build_messages, duration_message)
 
         if track_cancel and helpers.get_build_cancelled() then
           helpers.set_build_cancelled(false)
